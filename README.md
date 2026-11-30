@@ -8,8 +8,9 @@ Event ticketing platform with seat selection: organizers publish events with ses
 
 - **Runtime:** Node.js 24, TypeScript
 - **API:** Express 5, Zod
+- **Database:** PostgreSQL 18, Prisma 7
 - **Logging:** pino
-- **Infrastructure:** Docker Compose, PostgreSQL 18
+- **Infrastructure:** Docker Compose
 - **Tooling:** pnpm workspaces, ESLint, Prettier
 
 ## Getting started
@@ -20,6 +21,8 @@ Requirements: Node.js 24+, pnpm, Docker.
 pnpm install
 cp .env.example .env
 pnpm infra:up
+pnpm --filter @booking/api-express db:migrate
+pnpm --filter @booking/api-express db:generate
 pnpm dev:express
 ```
 
@@ -27,14 +30,15 @@ API runs on `http://localhost:4000`.
 
 ## API
 
-| Method | Path          | Description  |
-| ------ | ------------- | ------------ |
-| GET    | `/health`     | Health check |
-| GET    | `/events`     | List events  |
-| GET    | `/events/:id` | Get event    |
-| POST   | `/events`     | Create event |
-| PATCH  | `/events/:id` | Update event |
-| DELETE | `/events/:id` | Delete event |
+| Method | Path            | Description                |
+| ------ | --------------- | -------------------------- |
+| GET    | `/health`       | Health check               |
+| GET    | `/health/ready` | Readiness check (database) |
+| GET    | `/events`       | List events                |
+| GET    | `/events/:id`   | Get event                  |
+| POST   | `/events`       | Create event               |
+| PATCH  | `/events/:id`   | Update event               |
+| DELETE | `/events/:id`   | Delete event               |
 
 Example requests: [`apps/api-express/requests`](apps/api-express/requests).
 

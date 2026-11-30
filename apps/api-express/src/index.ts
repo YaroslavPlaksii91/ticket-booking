@@ -1,6 +1,7 @@
 import { app } from './app.js';
 import { config } from './config.js';
 import { logger } from './lib/logger.js';
+import { prisma } from './lib/prisma.js';
 
 const server = app.listen(config.PORT, () => {
   logger.info(`API listening on http://localhost:${config.PORT}`);
@@ -20,13 +21,19 @@ function shutdown(signal: NodeJS.Signals) {
   }, 10_000);
   forceExit.unref();
 
-  server.close((err) => {
+  server.close(async (err) => {
     if (err) {
-      logger.error({ err }, 'Error during shutdown');
+      logger.error({ err }, 'Error closing HTTP server');
+    }
+
+    try {
+      await prisma.$disconnect();
+      logger.info('Shutdown complete');
+      process.exit(err ? 1 : 0);
+    } catch (dbErr) {
+      logger.error({ err: dbErr }, 'Error disconnecting from database');
       process.exit(1);
     }
-    logger.info('Server closed');
-    process.exit(0);
   });
 }
 

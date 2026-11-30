@@ -1,0 +1,56 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ORGANIZER
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  ARCHIVED
+}
+
+model User {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  email           String    @unique
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  passwordHash    String    @map("password_hash")
+  name            String
+  role            Role      @default(USER)
+  blockedAt       DateTime? @map("blocked_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  events Event[]
+
+  @@map("users")
+}
+
+model Event {
+  id                  String      @id @default(uuid(7)) @db.Uuid
+  organizerId         String      @map("organizer_id") @db.Uuid
+  title               String
+  description         String      @default("")
+  posterUrl           String?     @map("poster_url")
+  refundDeadlineHours Int?        @map("refund_deadline_hours")
+  status              EventStatus @default(DRAFT)
+  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  organizer User @relation(fields: [organizerId], references: [id])
+
+  @@index([organizerId])
+  @@map("events")
+}

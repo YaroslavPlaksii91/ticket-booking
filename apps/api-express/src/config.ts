@@ -8,6 +8,7 @@ const envSchema = z.object({
     .string()
     .default('http://localhost:3000')
     .transform((value) => value.split(',').map((origin) => origin.trim())),
+  DATABASE_URL: z.url(),
 });
 
 const result = envSchema.safeParse(process.env);
