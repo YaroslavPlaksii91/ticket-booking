@@ -21,8 +21,6 @@ Requirements: Node.js 24+, pnpm, Docker.
 pnpm install
 cp .env.example .env
 pnpm infra:up
-pnpm --filter @booking/api-express db:migrate
-pnpm --filter @booking/api-express db:generate
 pnpm dev:express
 ```
 
