@@ -21,10 +21,22 @@ Requirements: Node.js 24+, pnpm, Docker.
 pnpm install
 cp .env.example .env
 pnpm infra:up
+pnpm db:migrate
 pnpm dev:express
 ```
 
 API runs on `http://localhost:4000`.
+
+## Database
+
+Run `db:migrate` after cloning, after pulling changes with new migrations, and after editing `schema.prisma`. It applies pending migrations, creates a new one if the schema changed, and regenerates the Prisma Client.
+
+| Script                   | Description                                                           |
+| ------------------------ | --------------------------------------------------------------------- |
+| `pnpm db:migrate`        | Apply pending migrations, create a new one if needed, generate client |
+| `pnpm db:migrate:create` | Create a migration without applying it, to add custom SQL (`CHECK`)   |
+| `pnpm db:studio`         | Open Prisma Studio                                                    |
+| `pnpm db:psql`           | Open psql in the database                                             |
 
 ## API
 
@@ -63,4 +75,3 @@ Errors use one format:
 | `pnpm lint`                    | Lint the repo                     |
 | `pnpm format`                  | Format the repo                   |
 | `pnpm infra:up` / `infra:down` | Start / stop local infrastructure |
-| `pnpm db:psql`                 | Open psql in the database         |

@@ -13,7 +13,10 @@
     "infra:reset": "docker compose down -v && docker compose up -d",
     "infra:logs": "docker compose logs -f",
     "db:logs": "docker compose logs -f postgres",
-    "db:psql": "docker compose exec postgres psql -U booking -d booking"
+    "db:psql": "docker compose exec postgres psql -U booking -d booking",
+    "db:migrate": "pnpm --filter @booking/api-express db:migrate",
+    "db:migrate:create": "pnpm --filter @booking/api-express db:migrate:create",
+    "db:studio": "pnpm --filter @booking/api-express db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
