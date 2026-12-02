@@ -28,6 +28,13 @@ enum SessionStatus {
   FINISHED
 }
 
+enum EventSeatStatus {
+  AVAILABLE
+  BLOCKED
+  HELD
+  SOLD
+}
+
 model User {
   id              String    @id @default(uuid(7)) @db.Uuid
   email           String    @unique
@@ -92,7 +99,8 @@ model VenueSeat {
   y        Float
   isActive Boolean @default(true) @map("is_active")
 
-  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  venue      Venue       @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  eventSeats EventSeat[]
 
   @@unique([venueId, section, row, number])
   @@map("venue_seats")
@@ -110,11 +118,48 @@ model Session {
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  venue Venue @relation(fields: [venueId], references: [id])
+  event           Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  venue           Venue           @relation(fields: [venueId], references: [id])
+  priceCategories PriceCategory[]
+  seats           EventSeat[]
 
   @@index([eventId])
   @@index([venueId])
   @@index([startsAt])
   @@map("sessions")
+}
+
+model PriceCategory {
+  id         String @id @default(uuid(7)) @db.Uuid
+  sessionId  String @map("session_id") @db.Uuid
+  name       String
+  priceCents Int    @map("price_cents")
+  color      String
+
+  session Session     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  seats   EventSeat[]
+
+  @@unique([sessionId, name])
+  @@unique([id, sessionId])
+  @@map("price_categories")
+}
+
+model EventSeat {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  sessionId       String          @map("session_id") @db.Uuid
+  venueSeatId     String          @map("venue_seat_id") @db.Uuid
+  priceCategoryId String          @map("price_category_id") @db.Uuid
+  status          EventSeatStatus @default(AVAILABLE)
+  heldUntil       DateTime?       @map("held_until") @db.Timestamptz
+  version         Int             @default(0)
+
+  session       Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  venueSeat     VenueSeat     @relation(fields: [venueSeatId], references: [id])
+  priceCategory PriceCategory @relation(fields: [priceCategoryId, sessionId], references: [id, sessionId])
+
+  @@unique([sessionId, venueSeatId])
+  @@index([sessionId, status])
+  @@index([venueSeatId])
+  @@index([priceCategoryId, sessionId])
+  @@map("event_seats")
 }
