@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { AppError } from '../common/errors.js';
+import { fromPrismaError } from '../lib/prisma-errors.js';
 
 function isClientHttpError(err: unknown): err is { status: number; message: string } {
   return (
@@ -13,12 +14,14 @@ function isClientHttpError(err: unknown): err is { status: number; message: stri
 }
 
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next) => {
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({
+  const appError = err instanceof AppError ? err : fromPrismaError(err);
+
+  if (appError) {
+    res.status(appError.statusCode).json({
       error: {
-        code: err.code,
-        message: err.message,
-        ...(err.details !== undefined && { details: err.details }),
+        code: appError.code,
+        message: appError.message,
+        ...(appError.details !== undefined && { details: appError.details }),
       },
     });
     return;

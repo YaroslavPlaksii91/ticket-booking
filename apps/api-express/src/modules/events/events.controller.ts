@@ -1,4 +1,6 @@
 import type { Request, Response } from 'express';
+import type { IdParams } from '../../common/http.schemas.js';
+import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
 import {
   createEvent,
   deleteEvent,
@@ -6,33 +8,31 @@ import {
   listEvents,
   updateEvent,
 } from './events.service.js';
-import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
-import type { IdParams } from '../../common/http.schemas.js';
 
-export function listEventsController(_req: Request, res: Response) {
-  res.json(listEvents());
+export async function listEventsController(_req: Request, res: Response) {
+  res.json(await listEvents());
 }
 
-export function getEventController(req: Request<IdParams>, res: Response) {
-  res.json(getEventById(req.params.id));
+export async function getEventController(req: Request<IdParams>, res: Response) {
+  res.json(await getEventById(req.params.id));
 }
 
-export function createEventController(
+export async function createEventController(
   req: Request<unknown, unknown, CreateEventInput>,
   res: Response,
 ) {
-  const event = createEvent(req.body);
+  const event = await createEvent(req.body);
   res.status(201).json(event);
 }
 
-export function updateEventController(
+export async function updateEventController(
   req: Request<IdParams, unknown, UpdateEventInput>,
   res: Response,
 ) {
-  res.json(updateEvent(req.params.id, req.body));
+  res.json(await updateEvent(req.params.id, req.body));
 }
 
-export function deleteEventController(req: Request<IdParams>, res: Response) {
-  deleteEvent(req.params.id);
+export async function deleteEventController(req: Request<IdParams>, res: Response) {
+  await deleteEvent(req.params.id);
   res.status(204).end();
 }

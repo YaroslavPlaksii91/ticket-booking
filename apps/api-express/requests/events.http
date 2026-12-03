@@ -1,4 +1,5 @@
 @baseUrl = http://localhost:4000
+@organizerId = 01a23c29-d8b0-752c-9fad-0f007d90b32f
 
 ### Create event
 # @name createEvent
@@ -6,8 +7,9 @@ POST {{baseUrl}}/events
 Content-Type: application/json
 
 {
-  "title": "Концерт",
-  "description": "Великий концерт"
+  "organizerId": "{{organizerId}}",
+  "title": "Rock Night",
+  "description": "Local bands on one stage"
 }
 
 ### List events
@@ -74,3 +76,20 @@ Content-Type: application/json
 
 ### Not found: unknown route
 GET {{baseUrl}}/nothing
+
+### Validation: missing organizerId
+POST {{baseUrl}}/events
+Content-Type: application/json
+
+{
+  "title": "No organizer"
+}
+
+### Organizer does not exist
+POST {{baseUrl}}/events
+Content-Type: application/json
+
+{
+  "organizerId": "00000000-0000-7000-8000-000000000000",
+  "title": "Ghost organizer"
+}

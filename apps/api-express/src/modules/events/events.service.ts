@@ -1,40 +1,27 @@
-import { randomUUID } from 'node:crypto';
-import type { Event } from './events.types.js';
-import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
 import { NotFoundError } from '../../common/errors.js';
+import { eventsRepository } from './events.repository.js';
+import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
 
-const events: Event[] = [];
-
-export function listEvents(): Event[] {
-  return events;
+export function listEvents() {
+  return eventsRepository.findMany();
 }
 
-export function getEventById(id: string): Event {
-  const event = events.find((event) => event.id === id);
+export async function getEventById(id: string) {
+  const event = await eventsRepository.findById(id);
   if (!event) throw new NotFoundError('Event not found');
   return event;
 }
 
-export function createEvent(input: CreateEventInput): Event {
-  const event: Event = {
-    id: randomUUID(),
-    title: input.title,
-    description: input.description,
-    status: 'DRAFT',
-    createdAt: new Date().toISOString(),
-  };
-  events.push(event);
-  return event;
+export function createEvent(input: CreateEventInput) {
+  return eventsRepository.create(input);
 }
 
-export function updateEvent(id: string, input: UpdateEventInput): Event {
-  const event = getEventById(id);
-  Object.assign(event, input);
-  return event;
+export async function updateEvent(id: string, input: UpdateEventInput) {
+  await getEventById(id);
+  return eventsRepository.update(id, input);
 }
 
-export function deleteEvent(id: string): void {
-  const index = events.findIndex((event) => event.id === id);
-  if (index === -1) throw new NotFoundError('Event not found');
-  events.splice(index, 1);
+export async function deleteEvent(id: string): Promise<void> {
+  await getEventById(id);
+  await eventsRepository.delete(id);
 }
