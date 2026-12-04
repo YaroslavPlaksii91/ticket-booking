@@ -2,8 +2,16 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 
 export const eventsRepository = {
-  findMany() {
-    return prisma.event.findMany({ orderBy: { createdAt: 'desc' } });
+  findMany({ skip, take }: { skip: number; take: number }) {
+    return prisma.event.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
+    });
+  },
+
+  count() {
+    return prisma.event.count();
   },
 
   findById(id: string) {

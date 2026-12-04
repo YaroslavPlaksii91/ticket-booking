@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { idParamsSchema } from '../../common/http.schemas.js';
+import { idParamsSchema, paginationQuerySchema } from '../../common/http.schemas.js';
 import { validate } from '../../middlewares/validate.js';
 import { createEventSchema, updateEventSchema } from './events.schemas.js';
 import {
@@ -12,7 +12,7 @@ import {
 
 export const eventsRouter = Router();
 
-eventsRouter.get('/', listEventsController);
+eventsRouter.get('/', validate({ query: paginationQuerySchema }), listEventsController);
 eventsRouter.get('/:id', validate({ params: idParamsSchema }), getEventController);
 eventsRouter.post('/', validate({ body: createEventSchema }), createEventController);
 eventsRouter.patch(

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { IdParams } from '../../common/http.schemas.js';
+import type { IdParams, PaginationQuery } from '../../common/http.schemas.js';
 import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
 import {
   createEvent,
@@ -9,8 +9,10 @@ import {
   updateEvent,
 } from './events.service.js';
 
-export async function listEventsController(_req: Request, res: Response) {
-  res.json(await listEvents());
+export async function listEventsController(req: Request, res: Response) {
+  // Validated and coerced to numbers by the validate middleware
+  const query = req.query as unknown as PaginationQuery;
+  res.json(await listEvents(query));
 }
 
 export async function getEventController(req: Request<IdParams>, res: Response) {

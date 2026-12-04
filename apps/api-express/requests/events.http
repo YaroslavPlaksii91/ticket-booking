@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:4000
-@organizerId = 01a23c29-d8b0-752c-9fad-0f007d90b32f
+@organizerId = 01a23c89-9721-746a-a07a-ef5cc04899c0
 
 ### Create event
 # @name createEvent
@@ -12,8 +12,17 @@ Content-Type: application/json
   "description": "Local bands on one stage"
 }
 
-### List events
+### List events (defaults: page 1, limit 20)
 GET {{baseUrl}}/events
+
+### List events: second page, one per page
+GET {{baseUrl}}/events?page=2&limit=1
+
+### Validation: limit above maximum
+GET {{baseUrl}}/events?limit=500
+
+### Validation: page is not a number
+GET {{baseUrl}}/events?page=abc
 
 ### Get event by id
 GET {{baseUrl}}/events/{{createEvent.response.body.id}}

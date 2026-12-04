@@ -4,11 +4,12 @@ import { ValidationError } from '../common/errors.js';
 
 interface ValidationSchemas {
   params?: ZodType;
+  query?: ZodType;
   body?: ZodType;
 }
 
 interface ValidationIssue {
-  location: 'params' | 'body';
+  location: 'params' | 'query' | 'body';
   path: string;
   message: string;
 }
@@ -17,7 +18,7 @@ export function validate(schemas: ValidationSchemas) {
   return (req: Request, res: Response, next: NextFunction) => {
     const errors: ValidationIssue[] = [];
 
-    for (const location of ['params', 'body'] as const) {
+    for (const location of ['params', 'query', 'body'] as const) {
       const schema = schemas[location];
       if (!schema) continue;
 
@@ -30,7 +31,17 @@ export function validate(schemas: ValidationSchemas) {
         continue;
       }
 
-      req[location] = result.data;
+      if (location === 'query') {
+        // Express 5 defines req.query as a getter, so it cannot be assigned directly
+        Object.defineProperty(req, 'query', {
+          value: result.data,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
+      } else {
+        req[location] = result.data;
+      }
     }
 
     if (errors.length > 0) {
