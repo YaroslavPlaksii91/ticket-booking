@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:4000
-@organizerId = 01a23c89-9721-746a-a07a-ef5cc04899c0
+@organizerId = 01930000-0000-7000-8000-000000000002
 
 ### Create event
 # @name createEvent

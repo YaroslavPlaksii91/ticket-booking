@@ -8,11 +8,19 @@ async function clean() {
 
 const PASSWORD_PLACEHOLDER = 'not-a-real-hash';
 
+// Fixed ids so requests/*.http keep working after re-seeding
+const SEED_USER_IDS = {
+  admin: '01930000-0000-7000-8000-000000000001',
+  organizer: '01930000-0000-7000-8000-000000000002',
+  buyer: '01930000-0000-7000-8000-000000000003',
+};
+
 async function seedUsers() {
   const verifiedAt = new Date();
 
   const admin = await prisma.user.create({
     data: {
+      id: SEED_USER_IDS.admin,
       email: 'admin@booking.local',
       name: 'Platform Admin',
       role: 'ADMIN',
@@ -23,6 +31,7 @@ async function seedUsers() {
 
   const organizer = await prisma.user.create({
     data: {
+      id: SEED_USER_IDS.organizer,
       email: 'organizer@booking.local',
       name: 'Ternopil Concert Agency',
       role: 'ORGANIZER',
@@ -33,6 +42,7 @@ async function seedUsers() {
 
   const buyer = await prisma.user.create({
     data: {
+      id: SEED_USER_IDS.buyer,
       email: 'buyer@booking.local',
       name: 'Test Buyer',
       passwordHash: PASSWORD_PLACEHOLDER,
