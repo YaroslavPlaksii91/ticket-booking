@@ -33,3 +33,9 @@ export async function deleteEvent(id: string): Promise<void> {
   await getEventById(id);
   await eventsRepository.delete(id);
 }
+
+export async function getEventSalesReport(id: string) {
+  await getEventById(id);
+  const sessions = await eventsRepository.findSalesReport(id);
+  return { eventId: id, sessions };
+}

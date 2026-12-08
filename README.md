@@ -42,15 +42,16 @@ Run `db:migrate` after cloning, after pulling changes with new migrations, and a
 
 ## API
 
-| Method | Path            | Description                                       |
-| ------ | --------------- | ------------------------------------------------- |
-| GET    | `/health`       | Health check                                      |
-| GET    | `/health/ready` | Readiness check (database)                        |
-| GET    | `/events`       | List events (`page`, `limit`, `status`, `search`) |
-| GET    | `/events/:id`   | Get event                                         |
-| POST   | `/events`       | Create event                                      |
-| PATCH  | `/events/:id`   | Update event                                      |
-| DELETE | `/events/:id`   | Delete event                                      |
+| Method | Path                | Description                                         |
+| ------ | ------------------- | --------------------------------------------------- |
+| GET    | `/health`           | Health check                                        |
+| GET    | `/health/ready`     | Readiness check (database)                          |
+| GET    | `/events`           | List events (`page`, `limit`, `status`, `search`)   |
+| GET    | `/events/:id`       | Get event                                           |
+| GET    | `/events/:id/sales` | Sales report per session (seats by status, revenue) |
+| POST   | `/events`           | Create event                                        |
+| PATCH  | `/events/:id`       | Update event                                        |
+| DELETE | `/events/:id`       | Delete event                                        |
 
 Example requests: [`apps/api-express/requests`](apps/api-express/requests).
 

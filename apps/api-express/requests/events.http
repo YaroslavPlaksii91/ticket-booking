@@ -114,3 +114,10 @@ GET {{baseUrl}}/events?status=DRAFT&page=1&limit=5
 
 ### Validation: unknown status
 GET {{baseUrl}}/events?status=WRONG
+
+### Sales report of the seed event
+# Take the id of "Symphony Night" from GET /events
+GET {{baseUrl}}/events/01a25521-50e8-738c-9bc1-bec090563c45/sales
+
+### Sales report: event not found
+GET {{baseUrl}}/events/01930000-0000-7000-8000-0000000000ff/sales

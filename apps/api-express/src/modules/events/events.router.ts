@@ -8,12 +8,14 @@ import {
   getEventController,
   listEventsController,
   updateEventController,
+  getEventSalesController,
 } from './events.controller.js';
 
 export const eventsRouter = Router();
 
 eventsRouter.get('/', validate({ query: listEventsQuerySchema }), listEventsController);
 eventsRouter.get('/:id', validate({ params: idParamsSchema }), getEventController);
+eventsRouter.get('/:id/sales', validate({ params: idParamsSchema }), getEventSalesController);
 eventsRouter.post('/', validate({ body: createEventSchema }), createEventController);
 eventsRouter.patch(
   '/:id',

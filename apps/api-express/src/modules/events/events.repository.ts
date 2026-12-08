@@ -13,6 +13,17 @@ function buildWhere({ status, search }: EventFilters): Prisma.EventWhereInput {
   };
 }
 
+interface SessionSalesRow {
+  sessionId: string;
+  startsAt: Date;
+  totalSeats: number;
+  available: number;
+  held: number;
+  sold: number;
+  blocked: number;
+  revenueCents: number;
+}
+
 export const eventsRepository = {
   findMany(filters: EventFilters, { skip, take }: { skip: number; take: number }) {
     return prisma.event.findMany({
@@ -41,5 +52,25 @@ export const eventsRepository = {
 
   delete(id: string) {
     return prisma.event.delete({ where: { id } });
+  },
+
+  findSalesReport(eventId: string) {
+    return prisma.$queryRaw<SessionSalesRow[]>`
+      SELECT
+        s.id AS "sessionId",
+        s.starts_at AS "startsAt",
+        count(es.id)::int AS "totalSeats",
+        (count(es.id) FILTER (WHERE es.status = 'AVAILABLE'))::int AS "available",
+        (count(es.id) FILTER (WHERE es.status = 'HELD'))::int AS "held",
+        (count(es.id) FILTER (WHERE es.status = 'SOLD'))::int AS "sold",
+        (count(es.id) FILTER (WHERE es.status = 'BLOCKED'))::int AS "blocked",
+        coalesce(sum(pc.price_cents) FILTER (WHERE es.status = 'SOLD'), 0)::int AS "revenueCents"
+      FROM sessions s
+      LEFT JOIN event_seats es ON es.session_id = s.id
+      LEFT JOIN price_categories pc ON pc.id = es.price_category_id
+      WHERE s.event_id = ${eventId}::uuid
+      GROUP BY s.id, s.starts_at
+      ORDER BY s.starts_at
+    `;
   },
 };
