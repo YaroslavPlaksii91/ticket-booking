@@ -67,6 +67,9 @@ model Event {
   sessions  Session[]
 
   @@index([organizerId])
+  @@index([createdAt, id])
+  @@index([status, createdAt, id])
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("events")
 }
 
