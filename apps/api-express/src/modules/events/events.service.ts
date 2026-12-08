@@ -1,12 +1,11 @@
 import { NotFoundError } from '../../common/errors.js';
 import { eventsRepository } from './events.repository.js';
-import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
-import type { PaginationQuery } from '../../common/http.schemas.js';
+import type { CreateEventInput, UpdateEventInput, ListEventsQuery } from './events.schemas.js';
 
-export async function listEvents({ page, limit }: PaginationQuery) {
+export async function listEvents({ page, limit, ...filters }: ListEventsQuery) {
   const [items, total] = await Promise.all([
-    eventsRepository.findMany({ skip: (page - 1) * limit, take: limit }),
-    eventsRepository.count(),
+    eventsRepository.findMany(filters, { skip: (page - 1) * limit, take: limit }),
+    eventsRepository.count(filters),
   ]);
 
   return {

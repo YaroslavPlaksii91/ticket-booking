@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EventStatus } from '../../generated/prisma/client.js';
+import { paginationQuerySchema } from '../../common/http.schemas.js';
 
 export const eventStatusSchema = z.enum(EventStatus);
 
@@ -21,3 +22,10 @@ export const updateEventSchema = z.strictObject({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const listEventsQuerySchema = paginationQuerySchema.extend({
+  status: eventStatusSchema.optional(),
+  search: z.string().trim().min(1).max(100).optional(),
+});
+
+export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;

@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import type { IdParams, PaginationQuery } from '../../common/http.schemas.js';
-import type { CreateEventInput, UpdateEventInput } from './events.schemas.js';
+import type { IdParams } from '../../common/http.schemas.js';
+import type { CreateEventInput, UpdateEventInput, ListEventsQuery } from './events.schemas.js';
 import {
   createEvent,
   deleteEvent,
@@ -11,7 +11,7 @@ import {
 
 export async function listEventsController(req: Request, res: Response) {
   // Validated and coerced to numbers by the validate middleware
-  const query = req.query as unknown as PaginationQuery;
+  const query = req.query as unknown as ListEventsQuery;
   res.json(await listEvents(query));
 }
 

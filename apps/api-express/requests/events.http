@@ -102,3 +102,15 @@ Content-Type: application/json
   "organizerId": "00000000-0000-7000-8000-000000000000",
   "title": "Ghost organizer"
 }
+
+### Filter by status
+GET {{baseUrl}}/events?status=PUBLISHED
+
+### Search by title (case-insensitive)
+GET {{baseUrl}}/events?search=SYMPH
+
+### Filters with pagination
+GET {{baseUrl}}/events?status=DRAFT&page=1&limit=5
+
+### Validation: unknown status
+GET {{baseUrl}}/events?status=WRONG

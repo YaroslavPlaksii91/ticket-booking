@@ -1,17 +1,30 @@
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { Prisma, EventStatus } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 
+interface EventFilters {
+  status?: EventStatus;
+  search?: string;
+}
+
+function buildWhere({ status, search }: EventFilters): Prisma.EventWhereInput {
+  return {
+    status,
+    title: search ? { contains: search, mode: 'insensitive' } : undefined,
+  };
+}
+
 export const eventsRepository = {
-  findMany({ skip, take }: { skip: number; take: number }) {
+  findMany(filters: EventFilters, { skip, take }: { skip: number; take: number }) {
     return prisma.event.findMany({
+      where: buildWhere(filters),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip,
       take,
     });
   },
 
-  count() {
-    return prisma.event.count();
+  count(filters: EventFilters) {
+    return prisma.event.count({ where: buildWhere(filters) });
   },
 
   findById(id: string) {
