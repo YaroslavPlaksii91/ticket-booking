@@ -1,5 +1,5 @@
 import { NotFoundError } from '../../common/errors.js';
-import { eventsRepository } from './events.repository.js';
+import { eventsRepository } from './events.repository.drizzle.js';
 import type { CreateEventInput, UpdateEventInput, ListEventsQuery } from './events.schemas.js';
 
 export async function listEvents({ page, limit, ...filters }: ListEventsQuery) {
