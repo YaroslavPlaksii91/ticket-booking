@@ -6,11 +6,16 @@ interface EventFilters {
   search?: string;
 }
 
-function buildWhere({ status, search }: EventFilters): Prisma.EventWhereInput {
-  return {
-    status,
-    title: search ? { contains: search, mode: 'insensitive' } : undefined,
-  };
+interface CreateEventData {
+  organizerId: string;
+  title: string;
+  description: string;
+}
+
+interface UpdateEventData {
+  title?: string;
+  description?: string;
+  status?: EventStatus;
 }
 
 interface SessionSalesRow {
@@ -22,6 +27,13 @@ interface SessionSalesRow {
   sold: number;
   blocked: number;
   revenueCents: number;
+}
+
+function buildWhere({ status, search }: EventFilters): Prisma.EventWhereInput {
+  return {
+    status,
+    title: search ? { contains: search, mode: 'insensitive' } : undefined,
+  };
 }
 
 export const eventsRepository = {
@@ -42,11 +54,11 @@ export const eventsRepository = {
     return prisma.event.findUnique({ where: { id } });
   },
 
-  create(data: Prisma.EventUncheckedCreateInput) {
+  create(data: CreateEventData) {
     return prisma.event.create({ data });
   },
 
-  update(id: string, data: Prisma.EventUpdateInput) {
+  update(id: string, data: UpdateEventData) {
     return prisma.event.update({ where: { id }, data });
   },
 
