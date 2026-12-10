@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:4000
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "  New.User@Mail.com ",
+  "password": "correct horse battery",
+  "name": "New User"
+}
+
+### Register: same email in another case
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "new.user@mail.com",
+  "password": "another password",
+  "name": "Duplicate"
+}
+
+### Validation: short password and invalid email
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "short",
+  "name": "Bad"
+}
+
+### Mass assignment: trying to set a role
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "hacker@mail.com",
+  "password": "correct horse battery",
+  "name": "Hacker",
+  "role": "ADMIN"
+}

@@ -52,6 +52,7 @@ Run `db:migrate` after cloning, after pulling changes with new migrations, and a
 | POST   | `/events`           | Create event                                        |
 | PATCH  | `/events/:id`       | Update event                                        |
 | DELETE | `/events/:id`       | Delete event                                        |
+| POST   | `/auth/register`    | Register a user                                     |
 
 Example requests: [`apps/api-express/requests`](apps/api-express/requests).
 
@@ -66,7 +67,7 @@ Errors use one format:
 - `apps/api-express` — API on Express
 - `apps/api-nest` — API on NestJS (planned)
 - `apps/web` — frontend on Next.js (planned)
-- `docs/` — [database schema](docs/database-schema.md) and [user flows](docs/user-flow.md)
+- `docs/` — [database schema](docs/database-schema.md), [user flows](docs/user-flow.md) and [Prisma vs Drizzle](docs/orm-comparison.md)
 
 ## Scripts
 
