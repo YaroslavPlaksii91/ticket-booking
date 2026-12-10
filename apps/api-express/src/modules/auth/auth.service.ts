@@ -1,12 +1,69 @@
-import { ConflictError } from '../../common/errors.js';
+import { config } from '../../config.js';
+import { ConflictError, InvalidTokenError } from '../../common/errors.js';
 import { hashPassword } from '../../lib/password.js';
+import { logger } from '../../lib/logger.js';
+import { sendMail } from '../../lib/mailer.js';
+import { generateToken, hashToken } from '../../lib/tokens.js';
+import type { User } from '../../generated/prisma/client.js';
 import { usersRepository } from '../users/users.repository.js';
-import type { RegisterInput } from './auth.schemas.js';
+import type { RegisterInput, ResendVerificationInput, VerifyEmailInput } from './auth.schemas.js';
+import { verificationEmail } from './auth.emails.js';
+import { verificationTokensRepository } from './verification-tokens.repository.js';
+
+const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000;
+
+async function sendVerificationEmail(user: Pick<User, 'id' | 'email' | 'name'>) {
+  try {
+    const { token, tokenHash } = generateToken();
+
+    await verificationTokensRepository.create({
+      userId: user.id,
+      type: 'EMAIL_VERIFY',
+      tokenHash,
+      expiresAt: new Date(Date.now() + EMAIL_VERIFY_TTL_MS),
+    });
+
+    const url = new URL('/verify-email', config.APP_URL);
+    url.searchParams.set('token', token);
+
+    await sendMail({ to: user.email, ...verificationEmail(user.name, url.toString()) });
+  } catch (err) {
+    logger.error({ err, userId: user.id }, 'Failed to send verification email');
+  }
+}
 
 export async function register({ email, password, name }: RegisterInput) {
   const existing = await usersRepository.findByEmail(email);
   if (existing) throw new ConflictError('Email is already registered');
 
   const passwordHash = await hashPassword(password);
-  return usersRepository.create({ email, passwordHash, name });
+  const user = await usersRepository.create({ email, passwordHash, name });
+  await sendVerificationEmail(user);
+  return user;
+}
+
+export async function verifyEmail({ token }: VerifyEmailInput) {
+  const record = await verificationTokensRepository.findByHash(hashToken(token));
+
+  if (!record || record.type !== 'EMAIL_VERIFY' || record.expiresAt < new Date()) {
+    throw new InvalidTokenError();
+  }
+
+  const consumed = await verificationTokensRepository.consumeEmailVerification(
+    record.id,
+    record.userId,
+  );
+  if (!consumed) throw new InvalidTokenError();
+}
+
+export async function resendVerification({ email }: ResendVerificationInput) {
+  const user = await usersRepository.findByEmail(email);
+  if (!user || user.emailVerifiedAt) return;
+
+  const latest = await verificationTokensRepository.findLatestUnused(user.id, 'EMAIL_VERIFY');
+  if (latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS) return;
+
+  await verificationTokensRepository.deleteUnused(user.id, 'EMAIL_VERIFY');
+  await sendVerificationEmail(user);
 }

@@ -10,7 +10,7 @@ Event ticketing platform with seat selection: organizers publish events with ses
 - **API:** Express 5, Zod
 - **Database:** PostgreSQL 18, Prisma 7
 - **Logging:** pino
-- **Infrastructure:** Docker Compose
+- **Infrastructure:** Docker Compose, Mailpit (local email)
 - **Tooling:** pnpm workspaces, ESLint, Prettier
 
 ## Getting started
@@ -26,7 +26,7 @@ pnpm db:seed
 pnpm dev:express
 ```
 
-API runs on `http://localhost:4000`.
+API runs on `http://localhost:4000`. Emails sent locally are shown in Mailpit at `http://localhost:8025`.
 
 ## Database
 
@@ -42,17 +42,19 @@ Run `db:migrate` after cloning, after pulling changes with new migrations, and a
 
 ## API
 
-| Method | Path                | Description                                         |
-| ------ | ------------------- | --------------------------------------------------- |
-| GET    | `/health`           | Health check                                        |
-| GET    | `/health/ready`     | Readiness check (database)                          |
-| GET    | `/events`           | List events (`page`, `limit`, `status`, `search`)   |
-| GET    | `/events/:id`       | Get event                                           |
-| GET    | `/events/:id/sales` | Sales report per session (seats by status, revenue) |
-| POST   | `/events`           | Create event                                        |
-| PATCH  | `/events/:id`       | Update event                                        |
-| DELETE | `/events/:id`       | Delete event                                        |
-| POST   | `/auth/register`    | Register a user                                     |
+| Method | Path                        | Description                                         |
+| ------ | --------------------------- | --------------------------------------------------- |
+| GET    | `/health`                   | Health check                                        |
+| GET    | `/health/ready`             | Readiness check (database)                          |
+| GET    | `/events`                   | List events (`page`, `limit`, `status`, `search`)   |
+| GET    | `/events/:id`               | Get event                                           |
+| GET    | `/events/:id/sales`         | Sales report per session (seats by status, revenue) |
+| POST   | `/events`                   | Create event                                        |
+| PATCH  | `/events/:id`               | Update event                                        |
+| DELETE | `/events/:id`               | Delete event                                        |
+| POST   | `/auth/register`            | Register a user                                     |
+| POST   | `/auth/verify-email`        | Confirm email with a token from the email link      |
+| POST   | `/auth/resend-verification` | Send a new verification email                       |
 
 Example requests: [`apps/api-express/requests`](apps/api-express/requests).
 

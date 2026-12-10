@@ -40,3 +40,36 @@ Content-Type: application/json
   "name": "Hacker",
   "role": "ADMIN"
 }
+
+### Verify email
+# Copy the token from the link in Mailpit (http://localhost:8025)
+POST {{baseUrl}}/auth/verify-email
+Content-Type: application/json
+
+{
+  "token": "PASTE-TOKEN-HERE"
+}
+
+### Verify email: unknown token
+POST {{baseUrl}}/auth/verify-email
+Content-Type: application/json
+
+{
+  "token": "not-a-real-token"
+}
+
+### Resend verification email
+POST {{baseUrl}}/auth/resend-verification
+Content-Type: application/json
+
+{
+  "email": "new.user@mail.com"
+}
+
+### Resend verification: unknown email (same 204)
+POST {{baseUrl}}/auth/resend-verification
+Content-Type: application/json
+
+{
+  "email": "nobody@mail.com"
+}

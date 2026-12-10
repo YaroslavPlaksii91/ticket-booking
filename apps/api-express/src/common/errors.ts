@@ -29,3 +29,9 @@ export class ConflictError extends AppError {
     super(409, 'CONFLICT', message);
   }
 }
+
+export class InvalidTokenError extends AppError {
+  constructor() {
+    super(400, 'INVALID_TOKEN', 'Invalid or expired token');
+  }
+}
