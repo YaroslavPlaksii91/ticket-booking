@@ -55,8 +55,11 @@ Run `db:migrate` after cloning, after pulling changes with new migrations, and a
 | POST   | `/auth/register`            | Register a user                                     |
 | POST   | `/auth/verify-email`        | Confirm email with a token from the email link      |
 | POST   | `/auth/resend-verification` | Send a new verification email                       |
+| POST   | `/auth/login`               | Log in, returns access and refresh tokens           |
 
 Example requests: [`apps/api-express/requests`](apps/api-express/requests).
+
+Auth: the access token goes in the `Authorization: Bearer` header. Browsers get the refresh token in an httpOnly cookie; mobile clients send `X-Client-Type: mobile` and get it in the response body.
 
 Errors use one format:
 

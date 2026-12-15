@@ -73,3 +73,40 @@ Content-Type: application/json
 {
   "email": "nobody@mail.com"
 }
+
+### Login (web: refresh token in cookie)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "new.user@mail.com",
+  "password": "correct horse battery"
+}
+
+### Login (mobile: refresh token in body)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Client-Type: mobile
+
+{
+  "email": "new.user@mail.com",
+  "password": "correct horse battery"
+}
+
+### Login: wrong password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "new.user@mail.com",
+  "password": "wrong password"
+}
+
+### Login: unknown email
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@mail.com",
+  "password": "wrong password"
+}

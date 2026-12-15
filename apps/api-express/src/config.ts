@@ -16,6 +16,7 @@ const envSchema = z
     SMTP_PASS: z.string().optional(),
     MAIL_FROM: z.string().default('Ticket Booking <no-reply@booking.local>'),
     APP_URL: z.url().default('http://localhost:3000'),
+    JWT_ACCESS_SECRET: z.string().min(32),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && (!env.SMTP_USER || !env.SMTP_PASS)) {

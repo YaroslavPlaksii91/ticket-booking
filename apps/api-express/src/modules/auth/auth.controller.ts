@@ -1,6 +1,12 @@
 import type { Request, Response } from 'express';
-import type { RegisterInput, ResendVerificationInput, VerifyEmailInput } from './auth.schemas.js';
-import { register, resendVerification, verifyEmail } from './auth.service.js';
+import type {
+  LoginInput,
+  RegisterInput,
+  ResendVerificationInput,
+  VerifyEmailInput,
+} from './auth.schemas.js';
+import { login, register, resendVerification, verifyEmail } from './auth.service.js';
+import { setRefreshCookie } from './auth.cookies.js';
 
 export async function registerController(
   req: Request<unknown, unknown, RegisterInput>,
@@ -24,4 +30,16 @@ export async function resendVerificationController(
 ) {
   await resendVerification(req.body);
   res.status(204).end();
+}
+
+export async function loginController(req: Request<unknown, unknown, LoginInput>, res: Response) {
+  const { user, accessToken, refreshToken, refreshTokenExpiresAt } = await login(req.body);
+
+  if (req.get('x-client-type') === 'mobile') {
+    res.json({ user, accessToken, refreshToken });
+    return;
+  }
+
+  setRefreshCookie(res, refreshToken, refreshTokenExpiresAt);
+  res.json({ user, accessToken });
 }

@@ -35,3 +35,15 @@ export class InvalidTokenError extends AppError {
     super(400, 'INVALID_TOKEN', 'Invalid or expired token');
   }
 }
+
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Authentication required') {
+    super(401, 'UNAUTHORIZED', message);
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = 'Access denied') {
+    super(403, 'FORBIDDEN', message);
+  }
+}

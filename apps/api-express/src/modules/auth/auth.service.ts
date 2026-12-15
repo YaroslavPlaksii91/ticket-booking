@@ -1,17 +1,30 @@
 import { config } from '../../config.js';
-import { ConflictError, InvalidTokenError } from '../../common/errors.js';
-import { hashPassword } from '../../lib/password.js';
+import {
+  ConflictError,
+  ForbiddenError,
+  InvalidTokenError,
+  UnauthorizedError,
+} from '../../common/errors.js';
+import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { logger } from '../../lib/logger.js';
 import { sendMail } from '../../lib/mailer.js';
 import { generateToken, hashToken } from '../../lib/tokens.js';
+import { signAccessToken } from '../../lib/jwt.js';
 import type { User } from '../../generated/prisma/client.js';
 import { usersRepository } from '../users/users.repository.js';
-import type { RegisterInput, ResendVerificationInput, VerifyEmailInput } from './auth.schemas.js';
+import type {
+  LoginInput,
+  RegisterInput,
+  ResendVerificationInput,
+  VerifyEmailInput,
+} from './auth.schemas.js';
 import { verificationEmail } from './auth.emails.js';
 import { verificationTokensRepository } from './verification-tokens.repository.js';
+import { refreshTokensRepository } from './refresh-tokens.repository.js';
 
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
+const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function sendVerificationEmail(user: Pick<User, 'id' | 'email' | 'name'>) {
   try {
@@ -66,4 +79,33 @@ export async function resendVerification({ email }: ResendVerificationInput) {
 
   await verificationTokensRepository.deleteUnused(user.id, 'EMAIL_VERIFY');
   await sendVerificationEmail(user);
+}
+
+// Used to keep login time the same whether or not the email exists
+const dummyPasswordHash = await hashPassword('dummy-password-for-timing');
+
+export async function login({ email, password }: LoginInput) {
+  const user = await usersRepository.findByEmail(email);
+  const passwordValid = await verifyPassword(user?.passwordHash ?? dummyPasswordHash, password);
+
+  if (!user || !passwordValid) {
+    throw new UnauthorizedError('Invalid email or password');
+  }
+
+  if (user.blockedAt) {
+    throw new ForbiddenError('Account is blocked');
+  }
+
+  const { token: refreshToken, tokenHash } = generateToken();
+  const refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+  await refreshTokensRepository.create({
+    userId: user.id,
+    tokenHash,
+    expiresAt: refreshTokenExpiresAt,
+  });
+
+  const accessToken = await signAccessToken(user);
+  const { passwordHash, ...userWithoutPassword } = user;
+
+  return { user: userWithoutPassword, accessToken, refreshToken, refreshTokenExpiresAt };
 }
