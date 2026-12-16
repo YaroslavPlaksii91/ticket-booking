@@ -1,7 +1,11 @@
 import { Router } from 'express';
 import { validate } from '../../middlewares/validate.js';
+import { requireAuth } from '../../middlewares/require-auth.js';
 import {
   loginController,
+  logoutAllController,
+  logoutController,
+  refreshController,
   registerController,
   resendVerificationController,
   verifyEmailController,
@@ -23,3 +27,6 @@ authRouter.post(
   resendVerificationController,
 );
 authRouter.post('/login', validate({ body: loginSchema }), loginController);
+authRouter.post('/refresh', refreshController);
+authRouter.post('/logout', logoutController);
+authRouter.post('/logout-all', requireAuth, logoutAllController);

@@ -26,6 +26,11 @@ const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
 const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+function newRefreshToken() {
+  const { token, tokenHash } = generateToken();
+  return { token, tokenHash, expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS) };
+}
+
 async function sendVerificationEmail(user: Pick<User, 'id' | 'email' | 'name'>) {
   try {
     const { token, tokenHash } = generateToken();
@@ -96,16 +101,69 @@ export async function login({ email, password }: LoginInput) {
     throw new ForbiddenError('Account is blocked');
   }
 
-  const { token: refreshToken, tokenHash } = generateToken();
-  const refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+  const refreshToken = newRefreshToken();
   await refreshTokensRepository.create({
     userId: user.id,
-    tokenHash,
-    expiresAt: refreshTokenExpiresAt,
+    tokenHash: refreshToken.tokenHash,
+    expiresAt: refreshToken.expiresAt,
   });
 
   const accessToken = await signAccessToken(user);
   const { passwordHash, ...userWithoutPassword } = user;
 
-  return { user: userWithoutPassword, accessToken, refreshToken, refreshTokenExpiresAt };
+  return {
+    user: userWithoutPassword,
+    accessToken,
+    refreshToken: refreshToken.token,
+    refreshTokenExpiresAt: refreshToken.expiresAt,
+  };
+}
+
+export async function refresh(token?: string) {
+  if (!token) throw new UnauthorizedError('Invalid refresh token');
+
+  const record = await refreshTokensRepository.findByHash(hashToken(token));
+  if (!record || record.expiresAt < new Date()) {
+    throw new UnauthorizedError('Invalid refresh token');
+  }
+
+  if (record.revokedAt) {
+    logger.warn({ userId: record.userId }, 'Refresh token reuse detected, revoking all sessions');
+    await refreshTokensRepository.revokeAllForUser(record.userId);
+    throw new UnauthorizedError('Invalid refresh token');
+  }
+
+  if (record.user.blockedAt) {
+    await refreshTokensRepository.revokeAllForUser(record.userId);
+    throw new ForbiddenError('Account is blocked');
+  }
+
+  const refreshToken = newRefreshToken();
+  const rotated = await refreshTokensRepository.rotate(record.id, {
+    userId: record.userId,
+    tokenHash: refreshToken.tokenHash,
+    expiresAt: refreshToken.expiresAt,
+  });
+
+  if (!rotated) {
+    // Another request used this token between our read and the update
+    await refreshTokensRepository.revokeAllForUser(record.userId);
+    throw new UnauthorizedError('Invalid refresh token');
+  }
+
+  const accessToken = await signAccessToken(record.user);
+  return {
+    accessToken,
+    refreshToken: refreshToken.token,
+    refreshTokenExpiresAt: refreshToken.expiresAt,
+  };
+}
+
+export async function logout(token?: string) {
+  if (!token) return;
+  await refreshTokensRepository.revokeByHash(hashToken(token));
+}
+
+export async function logoutAll(userId: string) {
+  await refreshTokensRepository.revokeAllForUser(userId);
 }

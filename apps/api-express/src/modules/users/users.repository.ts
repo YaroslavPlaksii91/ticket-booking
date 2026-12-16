@@ -14,4 +14,8 @@ export const usersRepository = {
   create(data: CreateUserData) {
     return prisma.user.create({ data, omit: { passwordHash: true } });
   },
+
+  findById(id: string) {
+    return prisma.user.findUnique({ where: { id }, omit: { passwordHash: true } });
+  },
 };

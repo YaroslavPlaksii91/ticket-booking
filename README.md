@@ -42,20 +42,24 @@ Run `db:migrate` after cloning, after pulling changes with new migrations, and a
 
 ## API
 
-| Method | Path                        | Description                                         |
-| ------ | --------------------------- | --------------------------------------------------- |
-| GET    | `/health`                   | Health check                                        |
-| GET    | `/health/ready`             | Readiness check (database)                          |
-| GET    | `/events`                   | List events (`page`, `limit`, `status`, `search`)   |
-| GET    | `/events/:id`               | Get event                                           |
-| GET    | `/events/:id/sales`         | Sales report per session (seats by status, revenue) |
-| POST   | `/events`                   | Create event                                        |
-| PATCH  | `/events/:id`               | Update event                                        |
-| DELETE | `/events/:id`               | Delete event                                        |
-| POST   | `/auth/register`            | Register a user                                     |
-| POST   | `/auth/verify-email`        | Confirm email with a token from the email link      |
-| POST   | `/auth/resend-verification` | Send a new verification email                       |
-| POST   | `/auth/login`               | Log in, returns access and refresh tokens           |
+| Method | Path                        | Description                                             |
+| ------ | --------------------------- | ------------------------------------------------------- |
+| GET    | `/health`                   | Health check                                            |
+| GET    | `/health/ready`             | Readiness check (database)                              |
+| GET    | `/events`                   | List events (`page`, `limit`, `status`, `search`)       |
+| GET    | `/events/:id`               | Get event                                               |
+| GET    | `/events/:id/sales`         | Sales report per session (seats by status, revenue)     |
+| POST   | `/events`                   | Create event                                            |
+| PATCH  | `/events/:id`               | Update event                                            |
+| DELETE | `/events/:id`               | Delete event                                            |
+| POST   | `/auth/register`            | Register a user                                         |
+| POST   | `/auth/verify-email`        | Confirm email with a token from the email link          |
+| POST   | `/auth/resend-verification` | Send a new verification email                           |
+| POST   | `/auth/login`               | Log in, returns access and refresh tokens               |
+| POST   | `/auth/refresh`             | Get a new token pair (refresh token rotation)           |
+| POST   | `/auth/logout`              | Revoke the current session                              |
+| POST   | `/auth/logout-all`          | Revoke all sessions of the user (requires access token) |
+| GET    | `/users/me`                 | Current user (requires access token)                    |
 
 Example requests: [`apps/api-express/requests`](apps/api-express/requests).
 

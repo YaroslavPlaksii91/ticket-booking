@@ -110,3 +110,32 @@ Content-Type: application/json
   "email": "nobody@mail.com",
   "password": "wrong password"
 }
+
+### Refresh (web: uses the cookie from login)
+POST {{baseUrl}}/auth/refresh
+
+### Logout
+POST {{baseUrl}}/auth/logout
+
+### Refresh after logout
+POST {{baseUrl}}/auth/refresh
+
+### Login (mobile)
+# @name mobileLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Client-Type: mobile
+
+{
+  "email": "new.user@mail.com",
+  "password": "correct horse battery"
+}
+
+### Refresh (mobile)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+X-Client-Type: mobile
+
+{
+  "refreshToken": "{{mobileLogin.response.body.refreshToken}}"
+}
