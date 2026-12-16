@@ -72,12 +72,12 @@ export async function refreshController(req: Request, res: Response) {
 
 export async function logoutController(req: Request, res: Response) {
   await logout(readRefreshToken(req));
-  clearRefreshCookie(res);
+  if (!isMobileClient(req)) clearRefreshCookie(res);
   res.status(204).end();
 }
 
 export async function logoutAllController(req: Request, res: Response) {
   await logoutAll(getAuthUser(req).id);
-  clearRefreshCookie(res);
+  if (!isMobileClient(req)) clearRefreshCookie(res);
   res.status(204).end();
 }
