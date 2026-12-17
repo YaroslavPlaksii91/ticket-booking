@@ -6,6 +6,10 @@ interface CreateUserData {
   name: string;
 }
 
+interface UpdateUserData {
+  blockedAt?: Date | null;
+}
+
 export const usersRepository = {
   findByEmail(email: string) {
     return prisma.user.findUnique({ where: { email } });
@@ -17,5 +21,9 @@ export const usersRepository = {
 
   findById(id: string) {
     return prisma.user.findUnique({ where: { id }, omit: { passwordHash: true } });
+  },
+
+  update(id: string, data: UpdateUserData) {
+    return prisma.user.update({ where: { id }, data, omit: { passwordHash: true } });
   },
 };

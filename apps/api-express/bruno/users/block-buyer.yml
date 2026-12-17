@@ -1,0 +1,13 @@
+info:
+  name: "Block buyer (admin)"
+  type: http
+  seq: 4
+  description: "Login as admin first."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users/01930000-0000-7000-8000-000000000003/block"
+  auth: inherit
+
+settings:
+  encodeUrl: true

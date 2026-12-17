@@ -1,0 +1,13 @@
+info:
+  name: "Block: user not found"
+  type: http
+  seq: 7
+  description: "Login as admin first. Expect 404."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users/01930000-0000-7000-8000-0000000000ff/block"
+  auth: inherit
+
+settings:
+  encodeUrl: true

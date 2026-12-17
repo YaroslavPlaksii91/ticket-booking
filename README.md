@@ -64,6 +64,8 @@ Seed users (`pnpm db:seed`): `admin@booking.local`, `organizer@booking.local`, `
 | POST   | `/auth/logout`              | Revoke the current session                              |
 | POST   | `/auth/logout-all`          | Revoke all sessions of the user (requires access token) |
 | GET    | `/users/me`                 | Current user (requires access token)                    |
+| POST   | `/users/:id/block`          | Block user and revoke their sessions (admin)            |
+| POST   | `/users/:id/unblock`        | Unblock user (admin)                                    |
 
 Example requests: a [Bruno](https://www.usebruno.com) collection in [`apps/api-express/bruno`](apps/api-express/bruno). Open it in Bruno, select the `local` environment and run one of the `auth/Login as ...` requests first: it saves the access token for the rest of the collection.
 
