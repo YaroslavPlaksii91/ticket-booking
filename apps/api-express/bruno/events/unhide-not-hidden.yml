@@ -1,0 +1,13 @@
+info:
+  name: "Unhide event: not hidden"
+  type: http
+  seq: 29
+  description: "Run right after Unhide event. Expect 409."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events/{{eventId}}/unhide"
+  auth: inherit
+
+settings:
+  encodeUrl: true

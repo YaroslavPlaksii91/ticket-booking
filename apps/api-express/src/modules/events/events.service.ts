@@ -1,4 +1,4 @@
-import { ForbiddenError, NotFoundError } from '../../common/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../common/errors.js';
 import type { AuthUser } from '../../lib/jwt.js';
 import { eventsRepository } from './events.repository.js';
 import type { CreateEventInput, UpdateEventInput, ListEventsQuery } from './events.schemas.js';
@@ -54,4 +54,17 @@ export async function getEventSalesReport(actor: AuthUser, id: string) {
 
   const sessions = await eventsRepository.findSalesReport(id);
   return { eventId: id, sessions };
+}
+
+export async function hideEvent(id: string) {
+  await getEventById(id);
+  return eventsRepository.update(id, { status: 'HIDDEN' });
+}
+
+export async function unhideEvent(id: string) {
+  const event = await getEventById(id);
+  if (event.status !== 'HIDDEN') {
+    throw new ConflictError('Event is not hidden');
+  }
+  return eventsRepository.update(id, { status: 'DRAFT' });
 }

@@ -54,6 +54,8 @@ Seed users (`pnpm db:seed`): `admin@booking.local`, `organizer@booking.local`, `
 | POST   | `/events`                   | Create event                                            |
 | PATCH  | `/events/:id`               | Update event                                            |
 | DELETE | `/events/:id`               | Delete event                                            |
+| POST   | `/events/:id/hide`          | Hide event (admin)                                      |
+| POST   | `/events/:id/unhide`        | Unhide event, back to draft (admin)                     |
 | POST   | `/auth/register`            | Register a user                                         |
 | POST   | `/auth/verify-email`        | Confirm email with a token from the email link          |
 | POST   | `/auth/resend-verification` | Send a new verification email                           |

@@ -1,0 +1,13 @@
+info:
+  name: "Hide event: organizer is not allowed"
+  type: http
+  seq: 27
+  description: "Login as organizer first. Expect 403."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events/{{eventId}}/hide"
+  auth: inherit
+
+settings:
+  encodeUrl: true

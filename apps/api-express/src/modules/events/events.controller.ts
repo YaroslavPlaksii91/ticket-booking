@@ -9,6 +9,8 @@ import {
   listEvents,
   updateEvent,
   getEventSalesReport,
+  hideEvent,
+  unhideEvent,
 } from './events.service.js';
 
 export async function listEventsController(req: Request, res: Response) {
@@ -43,4 +45,12 @@ export async function deleteEventController(req: Request<IdParams>, res: Respons
 
 export async function getEventSalesController(req: Request<IdParams>, res: Response) {
   res.json(await getEventSalesReport(getAuthUser(req), req.params.id));
+}
+
+export async function hideEventController(req: Request<IdParams>, res: Response) {
+  res.json(await hideEvent(req.params.id));
+}
+
+export async function unhideEventController(req: Request<IdParams>, res: Response) {
+  res.json(await unhideEvent(req.params.id));
 }

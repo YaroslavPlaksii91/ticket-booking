@@ -1,0 +1,13 @@
+info:
+  name: "Unhide event (admin)"
+  type: http
+  seq: 28
+  description: "Login as admin first. Returns the event to DRAFT."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events/{{eventId}}/unhide"
+  auth: inherit
+
+settings:
+  encodeUrl: true

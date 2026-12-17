@@ -10,6 +10,8 @@ import {
   listEventsController,
   updateEventController,
   getEventSalesController,
+  hideEventController,
+  unhideEventController,
 } from './events.controller.js';
 
 export const eventsRouter = Router();
@@ -43,4 +45,18 @@ eventsRouter.delete(
   requireRole('ORGANIZER'),
   validate({ params: idParamsSchema }),
   deleteEventController,
+);
+eventsRouter.post(
+  '/:id/hide',
+  requireAuth,
+  requireRole('ADMIN'),
+  validate({ params: idParamsSchema }),
+  hideEventController,
+);
+eventsRouter.post(
+  '/:id/unhide',
+  requireAuth,
+  requireRole('ADMIN'),
+  validate({ params: idParamsSchema }),
+  unhideEventController,
 );
