@@ -1,6 +1,13 @@
-import { NotFoundError } from '../../common/errors.js';
+import { ForbiddenError, NotFoundError } from '../../common/errors.js';
+import type { AuthUser } from '../../lib/jwt.js';
 import { eventsRepository } from './events.repository.js';
 import type { CreateEventInput, UpdateEventInput, ListEventsQuery } from './events.schemas.js';
+
+function assertOwner(organizerId: string, actorId: string) {
+  if (organizerId !== actorId) {
+    throw new ForbiddenError('You can only manage your own events');
+  }
+}
 
 export async function listEvents({ page, limit, ...filters }: ListEventsQuery) {
   const [items, total] = await Promise.all([
@@ -20,22 +27,31 @@ export async function getEventById(id: string) {
   return event;
 }
 
-export function createEvent(input: CreateEventInput) {
-  return eventsRepository.create(input);
+export function createEvent(organizerId: string, input: CreateEventInput) {
+  return eventsRepository.create({ ...input, organizerId });
 }
 
-export async function updateEvent(id: string, input: UpdateEventInput) {
-  await getEventById(id);
+export async function updateEvent(actor: AuthUser, id: string, input: UpdateEventInput) {
+  const event = await getEventById(id);
+  assertOwner(event.organizerId, actor.id);
+
+  if (input.status && event.status === 'HIDDEN') {
+    throw new ForbiddenError('This event was hidden by an admin');
+  }
+
   return eventsRepository.update(id, input);
 }
 
-export async function deleteEvent(id: string): Promise<void> {
-  await getEventById(id);
+export async function deleteEvent(actor: AuthUser, id: string): Promise<void> {
+  const event = await getEventById(id);
+  assertOwner(event.organizerId, actor.id);
   await eventsRepository.delete(id);
 }
 
-export async function getEventSalesReport(id: string) {
-  await getEventById(id);
+export async function getEventSalesReport(actor: AuthUser, id: string) {
+  const event = await getEventById(id);
+  if (actor.role !== 'ADMIN') assertOwner(event.organizerId, actor.id);
+
   const sessions = await eventsRepository.findSalesReport(id);
   return { eventId: id, sessions };
 }

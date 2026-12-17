@@ -40,6 +40,8 @@ Run `db:migrate` after cloning, after pulling changes with new migrations, and a
 | `pnpm db:studio`         | Open Prisma Studio                                                          |
 | `pnpm db:psql`           | Open psql in the database                                                   |
 
+Seed users (`pnpm db:seed`): `admin@booking.local`, `organizer@booking.local`, `buyer@booking.local`, `organizer2@booking.local`, all with the password `password123`.
+
 ## API
 
 | Method | Path                        | Description                                             |

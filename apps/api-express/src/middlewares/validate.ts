@@ -15,7 +15,7 @@ interface ValidationIssue {
 }
 
 export function validate(schemas: ValidationSchemas) {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
     const errors: ValidationIssue[] = [];
 
     for (const location of ['params', 'query', 'body'] as const) {

@@ -1,21 +1,25 @@
 import { config } from '../src/config.js';
 import { prisma } from '../src/lib/prisma.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
+import { hashPassword } from '../src/lib/password.js';
 
 async function clean() {
   await prisma.$executeRaw`TRUNCATE TABLE users, venues RESTART IDENTITY CASCADE`;
 }
 
-const PASSWORD_PLACEHOLDER = 'not-a-real-hash';
+// Shared password for all seed users, for local development only
+const SEED_PASSWORD = 'password123';
 
 // Fixed ids so requests/*.http keep working after re-seeding
 const SEED_USER_IDS = {
   admin: '01930000-0000-7000-8000-000000000001',
   organizer: '01930000-0000-7000-8000-000000000002',
   buyer: '01930000-0000-7000-8000-000000000003',
+  otherOrganizer: '01930000-0000-7000-8000-000000000004',
 };
 
 async function seedUsers() {
+  const passwordHash = await hashPassword(SEED_PASSWORD);
   const verifiedAt = new Date();
 
   const admin = await prisma.user.create({
@@ -24,7 +28,7 @@ async function seedUsers() {
       email: 'admin@booking.local',
       name: 'Platform Admin',
       role: 'ADMIN',
-      passwordHash: PASSWORD_PLACEHOLDER,
+      passwordHash,
       emailVerifiedAt: verifiedAt,
     },
   });
@@ -35,7 +39,7 @@ async function seedUsers() {
       email: 'organizer@booking.local',
       name: 'Ternopil Concert Agency',
       role: 'ORGANIZER',
-      passwordHash: PASSWORD_PLACEHOLDER,
+      passwordHash,
       emailVerifiedAt: verifiedAt,
     },
   });
@@ -45,12 +49,23 @@ async function seedUsers() {
       id: SEED_USER_IDS.buyer,
       email: 'buyer@booking.local',
       name: 'Test Buyer',
-      passwordHash: PASSWORD_PLACEHOLDER,
+      passwordHash,
       emailVerifiedAt: verifiedAt,
     },
   });
 
-  return { admin, organizer, buyer };
+  const otherOrganizer = await prisma.user.create({
+    data: {
+      id: SEED_USER_IDS.otherOrganizer,
+      email: 'organizer2@booking.local',
+      name: 'Lviv Events',
+      role: 'ORGANIZER',
+      passwordHash,
+      emailVerifiedAt: verifiedAt,
+    },
+  });
+
+  return { admin, organizer, buyer, otherOrganizer };
 }
 
 const hallLayout = {
