@@ -1,0 +1,12 @@
+info:
+  name: "Sales report: event not found"
+  type: http
+  seq: 24
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events/01930000-0000-7000-8000-0000000000ff/sales"
+  auth: inherit
+
+settings:
+  encodeUrl: true

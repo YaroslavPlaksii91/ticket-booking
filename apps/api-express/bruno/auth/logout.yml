@@ -1,0 +1,14 @@
+info:
+  name: "Logout"
+  type: http
+  seq: 19
+  description: "Run Refresh (web) after this: it must return 401."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/logout"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

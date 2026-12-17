@@ -1,0 +1,20 @@
+info:
+  name: "Login: unknown email"
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "nobody@mail.com",
+        "password": "wrong password"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

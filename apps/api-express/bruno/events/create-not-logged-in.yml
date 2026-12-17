@@ -1,0 +1,19 @@
+info:
+  name: "Create: not logged in"
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "No token"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

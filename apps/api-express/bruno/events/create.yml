@@ -1,0 +1,26 @@
+info:
+  name: "Create event"
+  type: http
+  seq: 9
+  description: "Login as organizer first. Saves eventId for the requests below."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Rock Night",
+        "description": "Local bands on one stage"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) bru.setVar("eventId", res.body.id);
+
+settings:
+  encodeUrl: true

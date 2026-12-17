@@ -1,0 +1,13 @@
+info:
+  name: "List: unknown status"
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events?status=WRONG"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

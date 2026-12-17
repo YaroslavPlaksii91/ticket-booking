@@ -1,0 +1,27 @@
+info:
+  name: "Login (web)"
+  type: http
+  seq: 13
+  description: "Refresh token comes back in an HttpOnly cookie; Bruno keeps it."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "new.user@mail.com",
+        "password": "correct horse battery"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) bru.setVar("accessToken", res.body.accessToken);
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,13 @@
+info:
+  name: "List: limit above maximum"
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events?limit=500"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

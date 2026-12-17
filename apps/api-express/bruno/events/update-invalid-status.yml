@@ -1,0 +1,18 @@
+info:
+  name: "Update: wrong status"
+  type: http
+  seq: 18
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/events/{{eventId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "WRONG"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true

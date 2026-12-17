@@ -1,0 +1,20 @@
+info:
+  name: "Verify email"
+  type: http
+  seq: 9
+  description: "Copy the token from the link in Mailpit (http://localhost:8025)."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/verify-email"
+  body:
+    type: json
+    data: |-
+      {
+        "token": "PASTE-TOKEN-HERE"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

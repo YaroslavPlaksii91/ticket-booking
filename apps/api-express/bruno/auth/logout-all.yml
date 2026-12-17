@@ -1,0 +1,12 @@
+info:
+  name: "Logout from all devices"
+  type: http
+  seq: 20
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/logout-all"
+  auth: inherit
+
+settings:
+  encodeUrl: true

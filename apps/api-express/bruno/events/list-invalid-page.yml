@@ -1,0 +1,13 @@
+info:
+  name: "List: page is not a number"
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events?page=abc"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

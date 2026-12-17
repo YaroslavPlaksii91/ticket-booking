@@ -1,0 +1,12 @@
+info:
+  name: "Current user"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users/me"
+  auth: inherit
+
+settings:
+  encodeUrl: true

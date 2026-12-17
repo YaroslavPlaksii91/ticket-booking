@@ -1,0 +1,18 @@
+info:
+  name: "Create: blank title"
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "   "
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true

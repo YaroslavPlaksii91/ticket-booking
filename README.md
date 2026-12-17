@@ -63,7 +63,7 @@ Seed users (`pnpm db:seed`): `admin@booking.local`, `organizer@booking.local`, `
 | POST   | `/auth/logout-all`          | Revoke all sessions of the user (requires access token) |
 | GET    | `/users/me`                 | Current user (requires access token)                    |
 
-Example requests: [`apps/api-express/requests`](apps/api-express/requests).
+Example requests: a [Bruno](https://www.usebruno.com) collection in [`apps/api-express/bruno`](apps/api-express/bruno). Open it in Bruno, select the `local` environment and run one of the `auth/Login as ...` requests first: it saves the access token for the rest of the collection.
 
 Auth: the access token goes in the `Authorization: Bearer` header. Browsers get the refresh token in an httpOnly cookie; mobile clients send `X-Client-Type: mobile` and get it in the response body.
 

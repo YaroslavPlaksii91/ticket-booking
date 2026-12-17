@@ -1,0 +1,12 @@
+info:
+  name: "Delete event"
+  type: http
+  seq: 25
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/events/{{eventId}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true

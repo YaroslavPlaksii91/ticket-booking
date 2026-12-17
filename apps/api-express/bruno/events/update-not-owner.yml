@@ -1,0 +1,19 @@
+info:
+  name: "Update: someone else's event"
+  type: http
+  seq: 21
+  description: "Login as organizer2 first."
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/events/{{eventId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Not mine"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true

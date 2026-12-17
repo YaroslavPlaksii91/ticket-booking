@@ -1,0 +1,31 @@
+info:
+  name: "Refresh (mobile)"
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/refresh"
+  headers:
+    - name: X-Client-Type
+      value: "mobile"
+  body:
+    type: json
+    data: |-
+      {
+        "refreshToken": "{{refreshToken}}"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("accessToken", res.body.accessToken);
+          bru.setVar("refreshToken", res.body.refreshToken);
+        }
+
+settings:
+  encodeUrl: true

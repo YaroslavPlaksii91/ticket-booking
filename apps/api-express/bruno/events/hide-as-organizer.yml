@@ -1,0 +1,18 @@
+info:
+  name: "Update: organizer cannot hide"
+  type: http
+  seq: 20
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/events/{{eventId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "HIDDEN"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true

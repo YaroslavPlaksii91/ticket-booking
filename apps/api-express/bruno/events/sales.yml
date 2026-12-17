@@ -1,0 +1,13 @@
+info:
+  name: "Sales report"
+  type: http
+  seq: 23
+  description: "Login as organizer (owner) or admin first."
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events/{{eventId}}/sales"
+  auth: inherit
+
+settings:
+  encodeUrl: true

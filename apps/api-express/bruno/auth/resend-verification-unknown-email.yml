@@ -1,0 +1,20 @@
+info:
+  name: "Resend verification: unknown email"
+  type: http
+  seq: 12
+  description: "Same 204 as for a real email (no user enumeration)."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/resend-verification"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "nobody@mail.com"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

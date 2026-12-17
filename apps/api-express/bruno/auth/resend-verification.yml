@@ -1,0 +1,19 @@
+info:
+  name: "Resend verification"
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/resend-verification"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "new.user@mail.com"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

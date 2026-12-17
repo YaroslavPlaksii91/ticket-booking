@@ -1,0 +1,14 @@
+info:
+  name: "List events"
+  type: http
+  seq: 1
+  description: "Defaults: page 1, limit 20."
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

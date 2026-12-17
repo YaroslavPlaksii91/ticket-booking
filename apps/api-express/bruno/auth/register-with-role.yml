@@ -1,0 +1,22 @@
+info:
+  name: "Register: trying to set a role"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "hacker@mail.com",
+        "password": "correct horse battery",
+        "name": "Hacker",
+        "role": "ADMIN"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

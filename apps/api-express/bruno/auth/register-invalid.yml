@@ -1,0 +1,21 @@
+info:
+  name: "Register: short password and invalid email"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "not-an-email",
+        "password": "short",
+        "name": "Bad"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

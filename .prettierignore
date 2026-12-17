@@ -1,3 +1,5 @@
 dist
 pnpm-lock.yaml
 generated
+# Bruno writes these files itself
+apps/api-express/bruno

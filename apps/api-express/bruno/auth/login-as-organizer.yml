@@ -1,0 +1,27 @@
+info:
+  name: "Login as organizer"
+  type: http
+  seq: 1
+  description: "Saves accessToken; every request with inherited auth then runs as this user."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "organizer@booking.local",
+        "password": "password123"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) bru.setVar("accessToken", res.body.accessToken);
+
+settings:
+  encodeUrl: true

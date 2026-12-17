@@ -1,0 +1,33 @@
+info:
+  name: "Login (mobile)"
+  type: http
+  seq: 14
+  description: "Refresh token comes back in the body and is saved to refreshToken."
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  headers:
+    - name: X-Client-Type
+      value: "mobile"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "new.user@mail.com",
+        "password": "correct horse battery"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) {
+          bru.setVar("accessToken", res.body.accessToken);
+          bru.setVar("refreshToken", res.body.refreshToken);
+        }
+
+settings:
+  encodeUrl: true

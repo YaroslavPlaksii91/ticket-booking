@@ -1,0 +1,21 @@
+info:
+  name: "Register: same email in another case"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "new.user@mail.com",
+        "password": "another password",
+        "name": "Duplicate"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

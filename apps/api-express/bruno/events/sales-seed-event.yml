@@ -1,0 +1,13 @@
+info:
+  name: "Sales report: seed event"
+  type: http
+  seq: 22
+  description: "Id of \"Symphony Night\" from List events. Login as organizer or admin first."
+
+http:
+  method: GET
+  url: "{{baseUrl}}/events/01a25521-50e8-738c-9bc1-bec090563c45/sales"
+  auth: inherit
+
+settings:
+  encodeUrl: true

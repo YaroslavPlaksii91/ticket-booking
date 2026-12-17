@@ -1,0 +1,19 @@
+info:
+  name: "Create: wrong type and extra field"
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events"
+  body:
+    type: json
+    data: |-
+      {
+        "title": 123,
+        "id": "hack"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,19 @@
+info:
+  name: "Verify email: unknown token"
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/verify-email"
+  body:
+    type: json
+    data: |-
+      {
+        "token": "not-a-real-token"
+      }
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,18 @@
+info:
+  name: "Update: invalid id and status"
+  type: http
+  seq: 19
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/events/abc"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "WRONG"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true

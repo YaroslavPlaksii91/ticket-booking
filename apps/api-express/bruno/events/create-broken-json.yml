@@ -1,0 +1,16 @@
+info:
+  name: "Create: broken JSON"
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/events"
+  body:
+    type: json
+    data: |-
+      { broken json }
+  auth: inherit
+
+settings:
+  encodeUrl: true
