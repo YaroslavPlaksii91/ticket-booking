@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { validate } from '../../middlewares/validate.js';
 import { requireAuth } from '../../middlewares/require-auth.js';
+import { loginRateLimit } from '../../middlewares/rate-limit.js';
 import {
   loginController,
   logoutAllController,
@@ -26,7 +27,7 @@ authRouter.post(
   validate({ body: resendVerificationSchema }),
   resendVerificationController,
 );
-authRouter.post('/login', validate({ body: loginSchema }), loginController);
+authRouter.post('/login', loginRateLimit, validate({ body: loginSchema }), loginController);
 authRouter.post('/refresh', refreshController);
 authRouter.post('/logout', logoutController);
 authRouter.post('/logout-all', requireAuth, logoutAllController);

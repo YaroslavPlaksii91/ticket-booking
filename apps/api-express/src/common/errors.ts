@@ -47,3 +47,9 @@ export class ForbiddenError extends AppError {
     super(403, 'FORBIDDEN', message);
   }
 }
+
+export class TooManyRequestsError extends AppError {
+  constructor() {
+    super(429, 'TOO_MANY_REQUESTS', 'Too many requests, please try again later');
+  }
+}
