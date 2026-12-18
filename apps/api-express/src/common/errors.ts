@@ -53,3 +53,13 @@ export class TooManyRequestsError extends AppError {
     super(429, 'TOO_MANY_REQUESTS', 'Too many requests, please try again later');
   }
 }
+
+export class PwnedPasswordError extends AppError {
+  constructor() {
+    super(
+      400,
+      'PASSWORD_PWNED',
+      'This password has appeared in a data breach. Choose a different one.',
+    );
+  }
+}

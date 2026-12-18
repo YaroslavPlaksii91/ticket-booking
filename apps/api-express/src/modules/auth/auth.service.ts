@@ -3,10 +3,12 @@ import {
   ConflictError,
   ForbiddenError,
   InvalidTokenError,
+  PwnedPasswordError,
   UnauthorizedError,
 } from '../../common/errors.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { logger } from '../../lib/logger.js';
+import { isPasswordPwned } from '../../lib/pwned-passwords.js';
 import { sendMail } from '../../lib/mailer.js';
 import { generateToken, hashToken } from '../../lib/tokens.js';
 import { signAccessToken } from '../../lib/jwt.js';
@@ -54,6 +56,9 @@ async function sendVerificationEmail(user: Pick<User, 'id' | 'email' | 'name'>) 
 export async function register({ email, password, name }: RegisterInput) {
   const existing = await usersRepository.findByEmail(email);
   if (existing) throw new ConflictError('Email is already registered');
+
+  const pwned = await isPasswordPwned(password);
+  if (pwned) throw new PwnedPasswordError();
 
   const passwordHash = await hashPassword(password);
   const user = await usersRepository.create({ email, passwordHash, name });
