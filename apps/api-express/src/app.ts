@@ -16,7 +16,16 @@ export const app = express();
 
 app.use(requestId);
 app.use(httpLogger);
-app.use(helmet());
+// API serves only JSON, so the strictest policy fits: load nothing, never be framed
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+    },
+    xFrameOptions: { action: 'deny' },
+  }),
+);
 app.use(cors({ origin: config.CORS_ORIGINS, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());

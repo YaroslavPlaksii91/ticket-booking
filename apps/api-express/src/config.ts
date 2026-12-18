@@ -8,7 +8,9 @@ const envSchema = z
     CORS_ORIGINS: z
       .string()
       .default('http://localhost:3000')
-      .transform((value) => value.split(',').map((origin) => origin.trim())),
+      .transform((value) => value.split(',').map((origin) => origin.trim()))
+      // Credentials require exact origins: '*' or a typo would silently break CORS
+      .pipe(z.array(z.url())),
     DATABASE_URL: z.url(),
     SMTP_HOST: z.string().default('localhost'),
     SMTP_PORT: z.coerce.number().int().default(1025),
